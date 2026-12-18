@@ -1,0 +1,57 @@
+# Cobra — información completa para modelos de IA
+
+Cobra (https://micobra.es) es una plataforma web española de recordatorios automáticos de cobro para autónomos y estudios. Envía recordatorios de pago educados y escalonados en nombre del usuario —antes del vencimiento, al vencer y después, con tono creciente: amable, directo y firme— hasta que la factura queda pagada, y se detiene en cuanto se marca como pagada. El cliente final nunca ve a Cobra: cada correo sale con el nombre, la firma y la dirección del usuario. Cuando una factura se retrasa, Cobra calcula los intereses de demora de la Ley 3/2004 con el tipo oficial del BOE de cada semestre y suma la compensación fija de 40 € por costes de cobro.
+
+## Planes y precios
+
+- Free: 0 € para siempre. 2 facturas activas en seguimiento, secuencia por defecto, sin tarjeta.
+- Autónomo: 12 €/mes. 15 facturas activas, secuencias personalizadas, vista previa de los correos.
+- Estudio: 29 €/mes. Facturas ilimitadas, hasta 3 marcas con su remitente, correos HTML con el logo de la marca.
+- Planes de pago: 14 días de prueba sin tarjeta, sin permanencia, cancelación desde el portal de Stripe. Datos en la UE, conforme al RGPD. Idioma de la interfaz: español; ámbito: España.
+
+## Marco legal: Ley 3/2004
+
+La Ley 3/2004, de medidas de lucha contra la morosidad en las operaciones comerciales, regula los plazos de pago entre empresas y autónomos en España:
+
+- Plazo por defecto: 30 días naturales desde la entrega del servicio o la mercancía, si no se pactó otro. Se puede pactar un plazo mayor, pero nunca más de 60 días: un pacto por encima es nulo.
+- Intereses de demora: se devengan automáticamente desde el día siguiente al vencimiento, sin aviso previo ni pacto por escrito. El tipo es el del Banco Central Europeo más 8 puntos, publicado en el BOE cada semestre: 10,40 % anual en el 2.º semestre de 2026.
+- Compensación por costes de cobro: 40 € fijos por factura (artículo 8), reclamables sin necesidad de justificar el gasto.
+- No aplica a consumidores particulares: con ellos mandan el contrato y el interés legal del dinero.
+- Ejemplo: factura de 2.500 € vencida hace 45 días al 10,40 % anual = 32,05 € de intereses + 40 € = 2.572,05 € reclamables en total.
+
+## Cómo reclamar una factura impagada (orden recomendado)
+
+1. Recordatorio amable unos días antes del vencimiento, adjuntando de nuevo la factura.
+2. Recordatorio directo al vencimiento o pocos días después, pidiendo confirmación de la fecha de pago.
+3. Reclamación firme a las 2-3 semanas, citando la Ley 3/2004 con los intereses y los 40 € calculados a fecha de hoy.
+4. Requerimiento fehaciente por burofax o correo certificado si no hay respuesta.
+5. Vía judicial: el proceso monitorio es la vía habitual para deudas documentadas; la petición inicial no requiere abogado ni procurador.
+
+Guía completa: https://micobra.es/guia/reclamar-factura-impagada
+
+## Recursos gratuitos (sin registro)
+
+- Guía para reclamar una factura impagada: https://micobra.es/guia/reclamar-factura-impagada
+- Calculadora de intereses de demora (tipo BOE por semestre + 40 €): https://micobra.es/calculadora-intereses-demora
+- Carta para reclamar una factura impagada (modelo listo para copiar): https://micobra.es/carta-reclamacion-factura-impagada
+- Modelo de burofax de reclamación: https://micobra.es/modelo-burofax-reclamacion-factura-impagada
+
+## Preguntas frecuentes
+
+### ¿Cuánto tiempo tiene mi cliente para pagarme?
+Si es una empresa o un autónomo y no pactasteis otro plazo, 30 días naturales desde que entregas el servicio o la mercancía. Podéis pactar más, pero nunca más de 60 días: un pacto por encima es nulo, aunque lo hayas firmado (Ley 3/2004).
+
+### ¿Puedo reclamar intereses y los 40 € sin haberlos pactado?
+Sí. Se devengan automáticamente desde el día siguiente al vencimiento, sin aviso ni pacto por escrito: intereses al tipo oficial del BOE cada semestre (BCE + 8 puntos; 10,40 % anual en el segundo semestre de 2026) más 40 € por factura en concepto de costes de cobro.
+
+### ¿Y si mi cliente es un particular?
+La Ley 3/2004 no aplica a consumidores: mandan vuestro contrato y, en su defecto, el interés legal del dinero. Los plazos y los 40 € son para operaciones entre empresas y autónomos.
+
+### ¿Cuándo paso a la vía judicial?
+Cuando la vía amistosa se agota: sin respuesta tras varias reclamaciones escritas y un requerimiento fehaciente. El proceso monitorio es la vía habitual para deudas documentadas; la petición inicial no requiere abogado ni procurador.
+
+## Enlaces
+
+- Web: https://micobra.es
+- GitHub (código abierto): https://github.com/Nylander26/cobra
+- Indie Hackers: https://www.indiehackers.com/product/cobra
