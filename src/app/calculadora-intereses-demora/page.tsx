@@ -219,6 +219,16 @@ export default function CalculadoraPage() {
             >
               Generar la carta de reclamación →
             </Link>
+            <p className="mt-4 text-sm leading-relaxed text-grafito/80">
+              ¿No sabes por dónde empezar? La{" "}
+              <Link
+                href="/guia/reclamar-factura-impagada"
+                className="text-cobra underline decoration-cobra/40 underline-offset-4"
+              >
+                guía para reclamar una factura impagada
+              </Link>{" "}
+              te da el orden completo, con plantilla en tres tonos.
+            </p>
           </div>
         </section>
 

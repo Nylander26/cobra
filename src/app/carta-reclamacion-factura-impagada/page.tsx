@@ -210,6 +210,17 @@ export default function CartaReclamacionPage() {
             >
               Abrir la calculadora →
             </Link>
+            <p className="mt-4 text-sm leading-relaxed text-grafito/80">
+              Y si quieres el proceso entero —plazos, intereses, 40 € y qué
+              hacer si no paga—, está en la{" "}
+              <Link
+                href="/guia/reclamar-factura-impagada"
+                className="text-cobra underline decoration-cobra/40 underline-offset-4"
+              >
+                guía para reclamar una factura impagada
+              </Link>
+              .
+            </p>
           </div>
         </section>
 
