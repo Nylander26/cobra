@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CobraMark } from "@/components/logo";
+
+// Login, registro y recuperación no aportan nada en buscadores y roban
+// impresiones a las páginas de captación (Search Console, dic 2026).
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default function AuthLayout({
   children,

@@ -401,6 +401,60 @@ export default function Home() {
         </Reveal>
       </section>
 
+      {/* ── Recursos gratuitos ───────────────────────────────────────── */}
+      <section className="border-t border-linea">
+        <Reveal className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-24">
+          <Eyebrow>Recursos gratuitos</Eyebrow>
+          <h2 className="mt-4 max-w-2xl font-display text-3xl tracking-tight text-tinta sm:text-4xl">
+            ¿Un cliente no te paga? Empieza por aquí.
+          </h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                href: "/guia/reclamar-factura-impagada",
+                titulo: "Guía para reclamar una factura impagada",
+                texto:
+                  "Plazos, intereses y los 40 € de la Ley 3/2004, el orden de reclamación y la plantilla en tres tonos.",
+              },
+              {
+                href: "/calculadora-intereses-demora",
+                titulo: "Calculadora de intereses de demora",
+                texto:
+                  "Cuánto te deben hoy por esa factura vencida, con el tipo oficial del BOE y los 40 € incluidos.",
+              },
+              {
+                href: "/carta-reclamacion-factura-impagada",
+                titulo: "Carta de reclamación de factura impagada",
+                texto:
+                  "Genera la carta o email en el tono que toque, del recordatorio amable a la última notificación.",
+              },
+              {
+                href: "/modelo-burofax-reclamacion-factura-impagada",
+                titulo: "Modelo de burofax de reclamación",
+                texto:
+                  "El requerimiento formal con constancia fehaciente, para cuando la vía amistosa se agota.",
+              },
+            ].map((r) => (
+              <Link
+                key={r.href}
+                href={r.href}
+                className="group rounded-2xl border border-linea bg-white p-6 transition hover:border-cobra/40"
+              >
+                <h3 className="font-medium text-tinta group-hover:text-cobra">
+                  {r.titulo}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-grafito/80">
+                  {r.texto}
+                </p>
+                <span className="mt-4 inline-block text-sm font-medium text-cobra">
+                  Abrir →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
       {/* ── Cierre + footer ──────────────────────────────────────────── */}
       <section className="bg-tinta text-marfil">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-24">
@@ -483,6 +537,22 @@ export default function Home() {
                       className="transition hover:text-marfil"
                     >
                       Carta de reclamación
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/guia/reclamar-factura-impagada"
+                      className="transition hover:text-marfil"
+                    >
+                      Guía para reclamar una factura
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/modelo-burofax-reclamacion-factura-impagada"
+                      className="transition hover:text-marfil"
+                    >
+                      Modelo de burofax
                     </Link>
                   </li>
                   <li>
