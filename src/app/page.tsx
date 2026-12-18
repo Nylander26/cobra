@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BotonPreferencias } from "@/components/consent/boton-preferencias";
@@ -10,6 +11,19 @@ import { HeroWave } from "./hero-wave";
 
 // Tipo legal vigente. Mantener en sintonía con RATES (src/lib/late-interest.ts):
 // se publica cada semestre en el BOE.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Cobra — Recordatorios de cobro para autónomos",
+    description:
+      "Recordatorios de pago automáticos, educados y en tu nombre hasta que la factura queda pagada, con los intereses de demora de la Ley 3/2004 y los 40 € calculados solos. 2 facturas gratis, sin tarjeta.",
+    url: "/",
+    siteName: "Cobra",
+    locale: "es_ES",
+    type: "website",
+  },
+};
+
 const TIPO_DEMORA = "10,40 %";
 const SEMESTRE = "2.º semestre de 2026";
 const BOE_LEY =
