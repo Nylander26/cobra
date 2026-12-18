@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://micobra.es";
   return [
     { url: base, priority: 1 },
+    { url: `${base}/guia/reclamar-factura-impagada`, priority: 0.9 },
     { url: `${base}/calculadora-intereses-demora`, priority: 0.9 },
     { url: `${base}/carta-reclamacion-factura-impagada`, priority: 0.9 },
     {
