@@ -94,6 +94,11 @@ const faqJsonLd = {
       url: "https://micobra.es",
       description:
         "Recordatorios de cobro automáticos para autónomos y estudios en España.",
+      logo: "https://micobra.es/icon.svg",
+      sameAs: [
+        "https://github.com/Nylander26/cobra",
+        "https://www.indiehackers.com/product/cobra",
+      ],
     },
     {
       "@type": "SoftwareApplication",

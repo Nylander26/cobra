@@ -110,9 +110,73 @@ function Eyebrow({
   );
 }
 
+// Datos estructurados de la home: la entidad (Organization con sameAs a
+// GitHub e Indie Hackers) y la app con sus tres planes reales, para que
+// buscadores y modelos de IA identifiquen qué es Cobra y cuánto cuesta sin
+// tener que inferirlo del copy. Precios desde PLANS, no duplicados a mano.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://micobra.es/#organization",
+      name: "Cobra",
+      url: "https://micobra.es",
+      description:
+        "Recordatorios de cobro automáticos para autónomos y estudios en España.",
+      logo: "https://micobra.es/icon.svg",
+      sameAs: [
+        "https://github.com/Nylander26/cobra",
+        "https://www.indiehackers.com/product/cobra",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://micobra.es/#app",
+      name: "Cobra",
+      url: "https://micobra.es",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      inLanguage: "es-ES",
+      description:
+        "Recordatorios de pago automáticos, educados y escalonados en tu nombre hasta que la factura queda pagada, con los intereses de demora de la Ley 3/2004 (10,40 % anual en el 2.º semestre de 2026) y la compensación fija de 40 € por costes de cobro calculados solos.",
+      offers: PLAN_ORDER.map((id) => ({
+        "@type": "Offer",
+        name: PLANS[id].name,
+        price: String(PLANS[id].priceCents / 100),
+        priceCurrency: "EUR",
+        ...(PLANS[id].priceCents > 0
+          ? {
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: String(PLANS[id].priceCents / 100),
+                priceCurrency: "EUR",
+                billingDuration: "P1M",
+              },
+            }
+          : {}),
+      })),
+      publisher: { "@id": "https://micobra.es/#organization" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://micobra.es/#website",
+      name: "Cobra",
+      url: "https://micobra.es",
+      inLanguage: "es-ES",
+      publisher: { "@id": "https://micobra.es/#organization" },
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <main className="flex min-h-dvh flex-col bg-papel text-grafito">
+      <script
+        type="application/ld+json"
+        // JSON generado desde constantes propias, sin input del usuario.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Sin JS no hay IntersectionObserver: deja el contenido visible. */}
       <noscript>
         <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>

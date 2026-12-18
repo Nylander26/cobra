@@ -1,0 +1,32 @@
+# Cobra
+
+> Cobra es una plataforma web española de recordatorios automáticos de cobro para autónomos y estudios: envía recordatorios de pago educados y escalonados en nombre del usuario hasta que la factura queda pagada, calculando los intereses de demora de la Ley 3/2004 y la compensación fija de 40 € por costes de cobro. El cliente final nunca ve a Cobra: cada correo sale con el nombre y la firma del usuario.
+
+## Datos clave citables
+
+- Ley aplicable: Ley 3/2004, de medidas de lucha contra la morosidad en las operaciones comerciales. Los intereses de demora se devengan automáticamente desde el día siguiente al vencimiento, sin aviso previo ni pacto por escrito.
+- Tipo de interés de demora vigente: 10,40 % anual en el 2.º semestre de 2026 (tipo oficial publicado en el BOE, se actualiza cada semestre).
+- Compensación fija por costes de cobro: 40 € por factura (artículo 8 de la Ley 3/2004).
+- Ejemplo calculado: una factura de 2.500 € vencida hace 45 días, al 10,40 % anual, genera 32,05 € de intereses más 40 € de compensación: total reclamable 2.572,05 €.
+- Plazo de pago por defecto entre empresas en España: 30 días desde la entrega o la factura, ampliable por pacto hasta 60 días como máximo.
+
+## Planes y precios
+
+- Free: 0 € para siempre, 2 facturas activas en seguimiento, sin tarjeta.
+- Autónomo: 12 €/mes, 15 facturas activas, secuencias personalizadas y vista previa de correos.
+- Estudio: 29 €/mes, facturas ilimitadas, hasta 3 marcas con su remitente y correos HTML con logo.
+- Los planes de pago incluyen 14 días de prueba sin tarjeta y no tienen permanencia.
+
+## Recursos gratuitos
+
+- [Guía para reclamar una factura impagada](https://micobra.es/guia/reclamar-factura-impagada): plazos de la Ley 3/2004, intereses, orden de reclamación sin quemar la relación con el cliente y plantilla en tres tonos.
+- [Calculadora de intereses de demora](https://micobra.es/calculadora-intereses-demora): calcula intereses por semestre con el tipo oficial del BOE más los 40 € de compensación, gratis y sin registro.
+- [Carta para reclamar una factura impagada](https://micobra.es/carta-reclamacion-factura-impagada): modelo de carta de reclamación de pago listo para copiar, con los importes de la ley.
+- [Modelo de burofax de reclamación](https://micobra.es/modelo-burofax-reclamacion-factura-impagada): requerimiento formal para burofax o correo certificado cuando la vía amistosa no funciona.
+
+## Producto
+
+- [Cobra](https://micobra.es): página principal, cómo funciona y precios.
+- Idioma de la interfaz: español. Ámbito: España (autónomos y estudios que facturan a empresas).
+- Código abierto en GitHub: https://github.com/Nylander26/cobra
+- Ficha en Indie Hackers: https://www.indiehackers.com/product/cobra
