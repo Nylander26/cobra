@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   },
   description:
     "Recordatorios de pago automáticos, educados y en tu nombre. Cobra persigue tus facturas vencidas hasta que se pagan, con el interés de demora de la Ley 3/2004 calculado solo.",
+  twitter: { card: "summary_large_image" },
   verification: {
     // Google Search Console — propiedad micobra.es
     google: "qCwL6DmjaJsME0GngzFHFS81pYHYANrxclTjiyrbCiE",

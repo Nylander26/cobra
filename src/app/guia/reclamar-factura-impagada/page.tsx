@@ -11,7 +11,7 @@ import { CobraMark } from "@/components/logo";
 const BOE_LEY = "https://www.boe.es/buscar/act.php?id=BOE-A-2004-21830";
 
 export const metadata: Metadata = {
-  title: "Cómo reclamar una factura impagada (con intereses y 40 €) | Cobra",
+  title: "Cómo reclamar una factura impagada (intereses y 40 €)",
   description:
     "Tu cliente no paga: plazos de la Ley 3/2004, intereses de demora automáticos, los 40 € por costes de cobro y la plantilla de reclamación lista para enviar.",
   alternates: { canonical: "/guia/reclamar-factura-impagada" },
@@ -22,6 +22,9 @@ export const metadata: Metadata = {
     url: "/guia/reclamar-factura-impagada",
     siteName: "Cobra",
     locale: "es_ES",
+    // La convención opengraph-image de la raíz no se hereda cuando la
+    // página define su propio openGraph: hay que referenciarla.
+    images: ["/opengraph-image"],
     type: "article",
   },
 };
@@ -108,14 +111,60 @@ const FAQS = [
   },
 ];
 
+const URL_PAGINA = "https://micobra.es/guia/reclamar-factura-impagada";
+
+// Article + BreadcrumbList además del FAQ: la guía es contenido editorial y
+// así Google la lee como tal, con miga de pan en el resultado.
 const faqJsonLd = {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://micobra.es/#organization",
+      name: "Cobra",
+      url: "https://micobra.es",
+      description:
+        "Recordatorios de cobro automáticos para autónomos y estudios en España.",
+    },
+    {
+      "@type": "Article",
+      "@id": `${URL_PAGINA}#article`,
+      headline: "Cómo reclamar una factura impagada",
+      description:
+        "Plazos de la Ley 3/2004, intereses de demora automáticos, los 40 € por costes de cobro y la plantilla de reclamación en tres tonos.",
+      inLanguage: "es-ES",
+      mainEntityOfPage: URL_PAGINA,
+      author: { "@id": "https://micobra.es/#organization" },
+      publisher: { "@id": "https://micobra.es/#organization" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${URL_PAGINA}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Cobra",
+          item: "https://micobra.es",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Cómo reclamar una factura impagada",
+          item: URL_PAGINA,
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${URL_PAGINA}#faq`,
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
 };
 
 export default function GuiaReclamarFacturaPage() {
@@ -259,7 +308,14 @@ export default function GuiaReclamarFacturaPage() {
               >
                 generador de cartas gratuito
               </Link>
-              .
+              . Para el requerimiento formal tienes el{" "}
+              <Link
+                href="/modelo-burofax-reclamacion-factura-impagada"
+                className="text-cobra underline decoration-cobra/40 underline-offset-4"
+              >
+                modelo de burofax
+              </Link>{" "}
+              con los intereses ya calculados.
             </p>
             <div className="mt-8 space-y-8">
               {PLANTILLAS.map((p) => (

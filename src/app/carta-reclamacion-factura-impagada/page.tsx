@@ -11,17 +11,20 @@ import { Generator } from "./generator";
 const BOE_LEY = "https://www.boe.es/buscar/act.php?id=BOE-A-2004-21830";
 
 export const metadata: Metadata = {
-  title: "Carta de reclamación de factura impagada — modelo y generador gratis",
+  title: "Carta para reclamar una factura impagada — modelo gratis",
   description:
-    "Genera en un minuto la carta o email para reclamar una factura impagada: cuatro tonos, del recordatorio amable a la última notificación con los intereses de demora de la Ley 3/2004 calculados. Sin registrarte.",
+    "Modelo de carta de reclamación de pago listo para copiar: genera en un minuto tu carta para reclamar una factura impagada, del recordatorio amable a la última notificación con los intereses de la Ley 3/2004. Sin registrarte.",
   alternates: { canonical: "/carta-reclamacion-factura-impagada" },
   openGraph: {
-    title: "Carta de reclamación de factura impagada — modelo y generador",
+    title: "Carta para reclamar una factura impagada — modelo gratis",
     description:
       "Elige el tono, rellena los datos de la factura y copia la carta lista para enviar. Con los intereses de demora de la Ley 3/2004 incluidos en la última notificación.",
     url: "/carta-reclamacion-factura-impagada",
     siteName: "Cobra",
     locale: "es_ES",
+    // La convención opengraph-image de la raíz no se hereda cuando la
+    // página define su propio openGraph: hay que referenciarla.
+    images: ["/opengraph-image"],
     type: "website",
   },
 };
@@ -51,6 +54,10 @@ const PASOS = [
 
 const FAQS = [
   {
+    q: "¿Cómo escribo una carta para reclamar una factura impagada?",
+    a: "Con tres cosas: identificación de la deuda (número de factura, importe y vencimiento), una petición de pago clara con plazo, y el tono según los días de retraso. Empieza amable si acaba de vencer; si lleva semanas, menciona los intereses de demora y los 40 € de la Ley 3/2004. El generador de esta página te da el modelo en cuatro tonos, listo para copiar.",
+  },
+  {
     q: "¿Qué debe incluir una carta de reclamación de factura impagada?",
     a: "Los datos que identifican la deuda sin ambigüedad: número de factura, importe, fecha de emisión o de vencimiento, y una petición de pago clara con plazo. En tonos avanzados, la mención a la Ley 3/2004 (intereses de demora y 40 € de costes de cobro). Siempre educada: la escribe alguien que quiere cobrar y conservar al cliente.",
   },
@@ -72,14 +79,75 @@ const FAQS = [
   },
 ];
 
+const URL_PAGINA = "https://micobra.es/carta-reclamacion-factura-impagada";
+
+// Mismo @graph que calculadora y burofax: Organization, SoftwareApplication
+// (herramienta gratuita), BreadcrumbList, HowTo con la escalera de
+// reclamación y FAQPage. Antes esta página solo declaraba el FAQ.
 const faqJsonLd = {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://micobra.es/#organization",
+      name: "Cobra",
+      url: "https://micobra.es",
+      description:
+        "Recordatorios de cobro automáticos para autónomos y estudios en España.",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${URL_PAGINA}#app`,
+      name: "Generador de carta de reclamación de factura impagada",
+      url: URL_PAGINA,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: "es-ES",
+      description:
+        "Genera el modelo de carta o email para reclamar una factura impagada en cuatro tonos, con los intereses de demora de la Ley 3/2004 y los 40 € de costes de cobro calculados.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      isAccessibleForFree: true,
+      publisher: { "@id": "https://micobra.es/#organization" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${URL_PAGINA}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Cobra",
+          item: "https://micobra.es",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Carta de reclamación de factura impagada",
+          item: URL_PAGINA,
+        },
+      ],
+    },
+    {
+      "@type": "HowTo",
+      "@id": `${URL_PAGINA}#howto`,
+      name: "Cómo reclamar una factura impagada por carta o email",
+      inLanguage: "es-ES",
+      step: PASOS.map((paso) => ({
+        "@type": "HowToStep",
+        name: paso.titulo,
+        text: paso.texto,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${URL_PAGINA}#faq`,
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
 };
 
 export default function CartaReclamacionPage() {
@@ -218,6 +286,13 @@ export default function CartaReclamacionPage() {
                 className="text-cobra underline decoration-cobra/40 underline-offset-4"
               >
                 guía para reclamar una factura impagada
+              </Link>
+              . Y si el email no basta, el siguiente peldaño es el{" "}
+              <Link
+                href="/modelo-burofax-reclamacion-factura-impagada"
+                className="text-cobra underline decoration-cobra/40 underline-offset-4"
+              >
+                modelo de burofax para reclamar la factura
               </Link>
               .
             </p>

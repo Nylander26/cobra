@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     url: "/modelo-burofax-reclamacion-factura-impagada",
     siteName: "Cobra",
     locale: "es_ES",
+    // La convención opengraph-image de la raíz no se hereda cuando la
+    // página define su propio openGraph: hay que referenciarla.
+    images: ["/opengraph-image"],
     type: "website",
   },
 };
