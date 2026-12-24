@@ -52,3 +52,28 @@ export function serializeConsent(valor: Consentimiento): string {
 export function tieneMarketing(consent: Consentimiento | null | undefined): boolean {
   return consent?.marketing === true;
 }
+
+// Consentimiento desde una cabecera `Cookie` cruda, para los sitios donde no
+// hay `cookies()` de Next: hooks de Better-Auth y webhooks, por ejemplo.
+export function consentimientoDeCookieHeader(
+  cookie: string | null | undefined,
+): Consentimiento | null {
+  if (!cookie) return null;
+  const prefijo = `${CONSENT_COOKIE}=`;
+  const encontrada = cookie
+    .split("; ")
+    .find((trozo) => trozo.startsWith(prefijo));
+  return encontrada ? parseConsent(encontrada.slice(prefijo.length)) : null;
+}
+
+// Tri-estado a propósito: `undefined` es "en esta request no hay decisión"
+// (el clic llega desde el cliente de correo, otro dispositivo), que no es lo
+// mismo que `false` ("decidió que no"). Quien combine con un consentimiento
+// guardado necesita distinguirlos: la ausencia no revoca lo ya concedido,
+// pero un `false` explícito sí manda sobre lo guardado.
+export function marketingDeCookieHeader(
+  cookie: string | null | undefined,
+): boolean | undefined {
+  const consent = consentimientoDeCookieHeader(cookie);
+  return consent ? consent.marketing : undefined;
+}

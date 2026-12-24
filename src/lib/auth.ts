@@ -39,6 +39,9 @@ async function reportarAlta(
     atribucionRequest,
     await leerAtribucion(usuario.id),
   );
+  // Sin consentimiento de marketing no sale nada hacia Meta, igual que en
+  // /api/meta/track. El alta se cuenta igual en el embudo propio.
+  if (atribucion.marketing !== true) return;
   await enviarEventoMeta({
     eventName: "CompleteRegistration",
     // Determinista: un reintento no cuenta como un alta más.

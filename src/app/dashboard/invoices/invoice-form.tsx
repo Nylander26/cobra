@@ -100,7 +100,7 @@ export function InvoiceForm({
         defaultValue={defaults?.amount}
         required
       />
-      <Field label="Fecha de emisión" name="issuedAt" type="date" required />
+      <Field label="Fecha de emisión (opcional)" name="issuedAt" type="date" />
       <Field
         label="Vencimiento"
         name="dueAt"

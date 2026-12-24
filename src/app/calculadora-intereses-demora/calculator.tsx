@@ -206,6 +206,9 @@ function CapturaEmail({
     enviarCalculo,
     {},
   );
+  // El correo tecleado, para enlazar al alta con el campo ya relleno. La
+  // server action no lo devuelve y no hace falta: ya lo escribió aquí.
+  const [emailEnviado, setEmailEnviado] = useState("");
 
   useEffect(() => {
     if (!state.ok) return;
@@ -234,6 +237,17 @@ function CapturaEmail({
         <p className="mt-1 text-sm text-grafito">
           Dentro tienes el desglose completo para pegarlo en tu reclamación.
         </p>
+        <p className="mt-3 text-sm text-grafito">
+          ¿Quieres que Cobra persiga esta factura por ti?{" "}
+          <a
+            href={`/signup?email=${encodeURIComponent(emailEnviado)}&utm_source=calculadora&utm_medium=web&utm_campaign=calculo-demora`}
+            className="font-medium text-cobra underline-offset-4 hover:underline"
+          >
+            Crear cuenta con este correo
+          </a>
+          : un enlace, sin contraseña, y el importe y el vencimiento ya
+          estarán esperándote.
+        </p>
       </div>
     );
   }
@@ -241,6 +255,11 @@ function CapturaEmail({
   return (
     <form
       action={formAction}
+      onSubmit={(event) =>
+        setEmailEnviado(
+          String(new FormData(event.currentTarget).get("email") ?? "").trim(),
+        )
+      }
       className="mt-6 rounded-xl border border-linea bg-marfil/60 p-4 sm:p-5"
     >
       <input type="hidden" name="importe" value={importe} />

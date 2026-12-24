@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { CONSENT_COOKIE, parseConsent, tieneMarketing } from "@/lib/consent";
 import { guardarAtribucion } from "@/lib/meta/attrib";
 import { enviarEventoMeta } from "@/lib/meta/capi";
 import { getSubscription } from "@/lib/billing";
@@ -24,8 +25,9 @@ export type CheckoutResult = { url?: string; error?: string };
 // pestaña nueva (window.open dentro del gesto del click) con estado de carga.
 export async function startCheckout(
   planInput: string,
-  // Lo genera el botón para que píxel y CAPI manden el mismo evento. Opcional:
-  // sin consentimiento de marketing el cliente no lo envía.
+  // Lo genera el botón para que píxel y CAPI manden el mismo evento. El
+  // servidor comprueba el consentimiento por su cuenta: que el cliente lo
+  // envíe no prueba que haya consentimiento de marketing.
   metaEventId?: string,
 ): Promise<CheckoutResult> {
   const { user } = await requireSession();
@@ -49,15 +51,34 @@ export async function startCheckout(
   // Una server action ya es dinámica, así que leer cookies() no cuesta nada.
   const cookieStore = await cookies();
   const h = await headers();
+  // Sin consentimiento de marketing no se captura atribución ni se manda
+  // nada a Meta: ni ahora (InitiateCheckout) ni dentro de 14 días en el
+  // webhook, que lee el flag de la metadata de Stripe o de la fila guardada.
+  const marketing = tieneMarketing(
+    parseConsent(cookieStore.get(CONSENT_COOKIE)?.value),
+  );
   const fbp = cookieStore.get("_fbp")?.value ?? null;
   const fbc = cookieStore.get("_fbc")?.value ?? null;
   const clientIp = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   const clientUserAgent = h.get("user-agent");
-  await guardarAtribucion(user.id, { fbp, fbc, clientIp, clientUserAgent });
+  await guardarAtribucion(user.id, {
+    fbp,
+    fbc,
+    clientIp,
+    clientUserAgent,
+    marketing,
+  });
 
   // Viajan dentro de Stripe para volver en checkout.session.completed y, vía
-  // subscription_details, en invoice.paid.
-  const metaMetadata = { ...(fbp ? { fbp } : {}), ...(fbc ? { fbc } : {}) };
+  // subscription_details, en invoice.paid. El flag viaja con ellas: es la
+  // prueba de consentimiento que el webhook necesita sin navegador.
+  const metaMetadata = marketing
+    ? {
+        ...(fbp ? { fbp } : {}),
+        ...(fbc ? { fbc } : {}),
+        marketing: "1",
+      }
+    : {};
 
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
@@ -99,7 +120,9 @@ export async function startCheckout(
     // sabe qué tipo aplicar.
     ...(TAX_ENABLED ? { billing_address_collection: "required" as const } : {}),
     // El webhook lee esto en checkout.session.completed para activar el plan.
-    metadata: { userId: user.id, plan: planId },
+    // La atribución va también aquí, no solo en la suscripción: StartTrial se
+    // reporta desde este evento y necesita el flag de consentimiento.
+    metadata: { userId: user.id, plan: planId, ...metaMetadata },
     // El producto es español; sin esto Stripe sirve el checkout en inglés.
     locale: "es",
     success_url: `${APP_URL}/dashboard/billing?checkout=success`,
@@ -110,7 +133,7 @@ export async function startCheckout(
     return { error: "No se pudo iniciar el pago. Inténtalo de nuevo." };
   }
 
-  if (metaEventId) {
+  if (marketing && metaEventId) {
     await enviarEventoMeta({
       eventName: "InitiateCheckout",
       eventId: metaEventId,

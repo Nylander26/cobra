@@ -56,11 +56,16 @@ export async function createInvoice(
   if (!number) return { error: "El número de factura es obligatorio." };
   if (amountCents === null || amountCents === 0)
     return { error: "Introduce un importe válido." };
-  if (!issuedRaw || !dueRaw)
-    return { error: "Indica las fechas de emisión y vencimiento." };
+  if (!dueRaw) return { error: "Indica la fecha de vencimiento." };
 
-  const issuedAt = new Date(issuedRaw);
   const dueAt = new Date(dueRaw);
+  // La emisión es opcional: quien llega de la calculadora solo ha tecleado
+  // importe y vencimiento, y obligarle a buscar la fecha de emisión es
+  // fricción justo en la activación. Sin ella se asume el plazo legal por
+  // defecto, 30 días antes del vencimiento.
+  const issuedAt = issuedRaw
+    ? new Date(issuedRaw)
+    : new Date(dueAt.getTime() - 30 * DAY_MS);
   if (Number.isNaN(issuedAt.getTime()) || Number.isNaN(dueAt.getTime()))
     return { error: "Fechas inválidas." };
   if (dueAt < issuedAt)
