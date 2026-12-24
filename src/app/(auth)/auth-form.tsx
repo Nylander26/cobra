@@ -34,12 +34,57 @@ function authErrorMessage(status: number, fallback?: string): string {
 
 // `google` llega del servidor: el botón solo aparece si hay credenciales de
 // OAuth configuradas, para no ofrecer una puerta que da error.
-export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolean }) {
+// `emailInicial` llega de la calculadora ("Crear cuenta con este correo"):
+// volver a teclear el correo que acaba de dejar es fricción gratuita.
+export function AuthForm({
+  mode,
+  google = false,
+  emailInicial = "",
+}: {
+  mode: Mode;
+  google?: boolean;
+  emailInicial?: string;
+}) {
   const t = copy[mode];
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // signup: cuenta creada, esperando el click en el email de verificación.
+  // signup: enlace enviado, esperando el clic en el correo.
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentKind, setSentKind] = useState<"magico" | "verificacion">(
+    "magico",
+  );
+  // La contraseña es la alternativa, no la vía principal: se despliega solo
+  // si la piden.
+  const [conContrasena, setConContrasena] = useState(false);
+
+  // Vía principal del alta: un campo. Nombre y contraseña antes de ver
+  // valor era el peaje que pagaba quien llegaba frío de un anuncio o de la
+  // calculadora; el nombre se pide después, en primeros pasos/marca.
+  async function onMagicLink(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    const email = String(new FormData(event.currentTarget).get("email"));
+    setPending(true);
+    const result = await authClient.signIn.magicLink({
+      email,
+      // Directo al formulario de la primera factura: es la activación real,
+      // y el panel vacío no le dice a nadie qué hacer.
+      callbackURL: "/dashboard/invoices",
+      newUserCallbackURL: "/dashboard/invoices",
+    });
+    setPending(false);
+    if (result.error) {
+      setError(
+        authErrorMessage(result.error.status, result.error.message ?? undefined),
+      );
+      return;
+    }
+    setSentKind("magico");
+    setSentTo(email);
+    // Lead, no CompleteRegistration: la cuenta todavía no está activa. La
+    // activación real (clic en el enlace) la reporta el servidor.
+    void trackMeta("Lead", { email });
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,6 +138,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
 
     // El registro ya no inicia sesión: hasta que confirme el email no entra.
     if (mode === "signup") {
+      setSentKind("verificacion");
       setSentTo(email);
       setPending(false);
       // Lead, no CompleteRegistration: la cuenta todavía no está activa. La
@@ -117,13 +163,144 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
       <div className="animate-rise space-y-3 rounded-2xl border border-linea bg-white p-6 shadow-[0_1px_2px_rgba(18,36,28,0.06)]">
         <h1 className="text-lg font-semibold text-tinta">Revisa tu correo</h1>
         <p className="text-sm text-grafito">
-          Te hemos enviado un enlace de activación a{" "}
-          <span className="font-medium text-tinta">{sentTo}</span>. Haz clic
-          para confirmar tu cuenta y entrar.
+          {sentKind === "magico" ? (
+            <>
+              Te hemos enviado un enlace para entrar a{" "}
+              <span className="font-medium text-tinta">{sentTo}</span>. Haz
+              clic y estás dentro, sin contraseña.
+            </>
+          ) : (
+            <>
+              Te hemos enviado un enlace de activación a{" "}
+              <span className="font-medium text-tinta">{sentTo}</span>. Haz
+              clic para confirmar tu cuenta y entrar.
+            </>
+          )}
         </p>
         <p className="text-sm text-grafito/60">
-          ¿No llega? Mira en spam. Al intentar iniciar sesión te lo
-          reenviamos.
+          ¿No llega? Mira en spam.
+          {sentKind === "verificacion" &&
+            " Al intentar iniciar sesión te lo reenviamos."}
+        </p>
+      </div>
+    );
+  }
+
+  if (mode === "signup") {
+    return (
+      <div className="animate-rise space-y-4 rounded-2xl border border-linea bg-white p-6 shadow-[0_1px_2px_rgba(18,36,28,0.06)]">
+        <h1 className="text-lg font-semibold text-tinta">{t.title}</h1>
+
+        {/* Vía principal: un campo y un enlace. El nombre se pide después,
+            cuando ya ha registrado su primera factura. */}
+        <form onSubmit={onMagicLink} className="space-y-3">
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="tu@email.com"
+            defaultValue={emailInicial}
+            required
+          />
+          <button
+            type="submit"
+            disabled={pending}
+            className="w-full rounded-lg bg-cobra px-4 py-2 text-sm font-medium text-white transition hover:bg-cobra-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobra disabled:opacity-50"
+          >
+            {pending ? "…" : "Enviarme el enlace para entrar"}
+          </button>
+          <p className="text-center text-xs text-grafito/60">
+            Sin contraseña: te enviamos un enlace y entras directo a registrar
+            tu primera factura.
+          </p>
+        </form>
+
+        {(google || !conContrasena) && (
+          <div className="flex items-center gap-3 text-xs text-grafito/50">
+            <span className="h-px flex-1 bg-linea" />o
+            <span className="h-px flex-1 bg-linea" />
+          </div>
+        )}
+
+        {google && <BotonGoogle />}
+
+        {!conContrasena ? (
+          <button
+            type="button"
+            onClick={() => setConContrasena(true)}
+            className="w-full rounded-lg border border-linea bg-white px-4 py-2 text-sm font-medium text-tinta transition hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobra"
+          >
+            Crear cuenta con contraseña
+          </button>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-4">
+            <Field
+              label="Nombre"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Tu nombre"
+              required
+            />
+            <Field
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="tu@email.com"
+              defaultValue={emailInicial}
+              required
+            />
+            <CampoContrasena
+              label="Contraseña"
+              name="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+            <button
+              type="submit"
+              disabled={pending}
+              className="w-full rounded-lg bg-cobra px-4 py-2 text-sm font-medium text-white transition hover:bg-cobra-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobra disabled:opacity-50"
+            >
+              {pending ? "…" : t.submit}
+            </button>
+          </form>
+        )}
+
+        {error && (
+          <p className="text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        )}
+
+        <p className="text-center text-xs text-grafito/60">
+          Al crear tu cuenta aceptas las{" "}
+          <Link
+            href="/legal/condiciones"
+            className="underline underline-offset-4 hover:text-cobra"
+          >
+            condiciones del servicio
+          </Link>{" "}
+          y la{" "}
+          <Link
+            href="/legal/privacidad"
+            className="underline underline-offset-4 hover:text-cobra"
+          >
+            política de privacidad
+          </Link>
+          .
+        </p>
+
+        <p className="text-center text-sm text-grafito/60">
+          {t.alt}{" "}
+          <Link
+            href={t.altHref}
+            className="font-medium text-cobra underline-offset-4 hover:underline"
+          >
+            {t.altLabel}
+          </Link>
         </p>
       </div>
     );
@@ -146,16 +323,6 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
         </>
       )}
 
-      {mode === "signup" && (
-        <Field
-          label="Nombre"
-          name="name"
-          type="text"
-          autoComplete="name"
-          placeholder="Tu nombre"
-          required
-        />
-      )}
       <Field
         label="Email"
         name="email"
@@ -167,21 +334,19 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
       <CampoContrasena
         label="Contraseña"
         name="password"
-        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+        autoComplete="current-password"
         minLength={8}
         required
       />
 
-      {mode === "login" && (
-        <p className="text-right text-sm">
-          <Link
-            href="/forgot-password"
-            className="text-grafito/60 underline-offset-4 hover:text-cobra hover:underline"
-          >
-            ¿Has olvidado tu contraseña?
-          </Link>
-        </p>
-      )}
+      <p className="text-right text-sm">
+        <Link
+          href="/forgot-password"
+          className="text-grafito/60 underline-offset-4 hover:text-cobra hover:underline"
+        >
+          ¿Has olvidado tu contraseña?
+        </Link>
+      </p>
 
       {error && (
         <p className="text-sm text-red-600" role="alert">
@@ -196,26 +361,6 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
       >
         {pending ? "…" : t.submit}
       </button>
-
-      {mode === "signup" && (
-        <p className="text-center text-xs text-grafito/60">
-          Al crear tu cuenta aceptas las{" "}
-          <Link
-            href="/legal/condiciones"
-            className="underline underline-offset-4 hover:text-cobra"
-          >
-            condiciones del servicio
-          </Link>{" "}
-          y la{" "}
-          <Link
-            href="/legal/privacidad"
-            className="underline underline-offset-4 hover:text-cobra"
-          >
-            política de privacidad
-          </Link>
-          .
-        </p>
-      )}
 
       <p className="text-center text-sm text-grafito/60">
         {t.alt}{" "}

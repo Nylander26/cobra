@@ -71,7 +71,14 @@ export async function POST(req: Request) {
   if (userId) {
     // Se guarda para que el webhook de Stripe pueda atribuir la venta dentro
     // de catorce días, cuando ya no haya navegador.
-    await guardarAtribucion(userId, { fbp, fbc, clientIp, clientUserAgent });
+    await guardarAtribucion(userId, {
+      fbp,
+      fbc,
+      clientIp,
+      clientUserAgent,
+      // Ya comprobado arriba: sin marketing este endpoint ni llega aquí.
+      marketing: true,
+    });
   }
 
   await enviarEventoMeta({

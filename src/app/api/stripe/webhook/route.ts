@@ -49,12 +49,18 @@ async function datosMeta(userId: string, metadata: Stripe.Metadata | null) {
   const guardada = await leerAtribucion(userId);
 
   return {
-    email: fila?.email ?? null,
-    externalId: userId,
-    fbp: metadata?.fbp ?? guardada.fbp ?? null,
-    fbc: metadata?.fbc ?? guardada.fbc ?? null,
-    clientIp: guardada.clientIp ?? null,
-    clientUserAgent: guardada.clientUserAgent ?? null,
+    // Sin consentimiento de marketing capturado en su momento no se envía
+    // el evento. Las suscripciones anteriores a este flag no lo traen ni en
+    // la metadata ni en la fila guardada, y cuentan como sin consentimiento.
+    marketing: metadata?.marketing === "1" || guardada.marketing === true,
+    userData: {
+      email: fila?.email ?? null,
+      externalId: userId,
+      fbp: metadata?.fbp ?? guardada.fbp ?? null,
+      fbc: metadata?.fbc ?? guardada.fbc ?? null,
+      clientIp: guardada.clientIp ?? null,
+      clientUserAgent: guardada.clientUserAgent ?? null,
+    },
   };
 }
 
@@ -117,17 +123,20 @@ export async function POST(req: Request) {
         // StartTrial, no Purchase: esta sesión se completa con 0 € porque el
         // trial es de 14 días sin tarjeta. La venta llega en invoice.paid.
         // predicted_ltv le da a Meta con qué optimizar mientras no hay cobros.
-        await enviarEventoMeta({
-          eventName: "StartTrial",
-          eventId: `trial_${s.id}`,
-          actionSource: "system_generated",
-          userData: await datosMeta(userId, s.metadata),
-          customData: {
-            value: 0,
-            currency: "EUR",
-            predicted_ltv: (PLANS[plan].priceCents / 100) * 12,
-          },
-        });
+        const meta = await datosMeta(userId, s.metadata);
+        if (meta.marketing) {
+          await enviarEventoMeta({
+            eventName: "StartTrial",
+            eventId: `trial_${s.id}`,
+            actionSource: "system_generated",
+            userData: meta.userData,
+            customData: {
+              value: 0,
+              currency: "EUR",
+              predicted_ltv: (PLANS[plan].priceCents / 100) * 12,
+            },
+          });
+        }
       }
       break;
     }
@@ -208,14 +217,19 @@ export async function POST(req: Request) {
 
       // invoice.paid se dispara en cada renovación mensual y con un invoice.id
       // distinto cada vez, así que la deduplicación de Meta no lo frena: sin
-      // esta guarda se reportaría una venta nueva todos los meses.
+      // esta guarda se reportaría una venta nueva todos los meses. Se marca
+      // antes de mirar el consentimiento: si hoy no hay, la renovación del
+      // mes que viene tampoco debe reportarse como primera compra.
       if (!(await marcarPurchaseEnviado(userId, subscriptionId))) break;
+
+      const meta = await datosMeta(userId, metadata);
+      if (!meta.marketing) break;
 
       await enviarEventoMeta({
         eventName: "Purchase",
         eventId: invoice.id ?? `purchase_${subscriptionId}`,
         actionSource: "system_generated",
-        userData: await datosMeta(userId, metadata),
+        userData: meta.userData,
         customData: {
           value: invoice.amount_paid / 100,
           currency: (invoice.currency ?? "eur").toUpperCase(),

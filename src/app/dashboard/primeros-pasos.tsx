@@ -70,6 +70,17 @@ export async function PrimerosPasos() {
       cta: "Registrar factura",
       hecho: facturasTotal > 0,
     },
+    // El alta con enlace mágico no pide nombre: pedirlo antes de ver valor
+    // era fricción, pero los recordatorios salen firmados por alguien y ese
+    // alguien tiene que ser él. Se pide aquí, ya dentro.
+    {
+      titulo: "Pon tu nombre",
+      texto:
+        "Es el que verán tus clientes como remitente de los recordatorios. Sin él, salen sin firmar.",
+      href: "/dashboard/marcas",
+      cta: "Poner mi nombre",
+      hecho: Boolean(user.name.trim() || user.senderName?.trim()),
+    },
   ];
 
   const hechos = pasos.filter((p) => p.hecho).length;

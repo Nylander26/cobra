@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { events } from "@/db/schema";
+import { marketingDeCookieHeader } from "@/lib/consent";
 import { newId } from "@/lib/ids";
 import type { MetaUserData } from "@/lib/meta/capi";
 import { type Campana, campanaDeCookie } from "@/lib/meta/campana";
@@ -25,6 +26,12 @@ export type Atribucion = Pick<
   // De qué anuncio vino. Es el dato que permite cruzar registros con anuncios
   // en nuestra propia base de datos, sin depender de la atribución de Meta.
   campana?: Campana | null;
+  // Consentimiento de marketing vigente cuando se capturó la atribución.
+  // Viaja guardado con ella porque el evento que la usa (Purchase, 14 días
+  // después en un webhook) ya no tiene navegador al que preguntarle. Sin
+  // `true` explícito no se guarda ni se envía nada: las filas anteriores a
+  // este campo no lo traen y cuentan como sin consentimiento.
+  marketing?: boolean;
 };
 
 function tieneAlgo(datos: Atribucion) {
@@ -54,10 +61,17 @@ export function atribucionDeHeaders(headers?: Headers | null): Atribucion {
     clientIp: headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
     clientUserAgent: headers.get("user-agent"),
     campana: campanaDeCookie(cookie),
+    marketing: marketingDeCookieHeader(cookie),
   };
 }
 
 export async function guardarAtribucion(userId: string, datos: Atribucion) {
+  // Sin consentimiento de marketing no se guarda atribución: `_fbp`/`_fbc`
+  // son identificadores publicitarios y persistirlos para usarlos 14 días
+  // después es justo el tratamiento que el banner pregunta. El píxel ya no
+  // los crea sin consentimiento, pero una cookie antigua o de otro
+  // subdominio podría seguir viajando en la request.
+  if (datos.marketing !== true) return;
   // Sin cookies de Meta no hay nada que guardar: escribir una fila vacía solo
   // taparía la última atribución buena con ruido.
   if (!tieneAlgo(datos)) return;
@@ -87,6 +101,10 @@ export function combinarAtribucion(
     clientIp: preferida.clientIp ?? respaldo.clientIp ?? null,
     clientUserAgent: preferida.clientUserAgent ?? respaldo.clientUserAgent ?? null,
     campana: preferida.campana ?? respaldo.campana ?? null,
+    // La decisión de esta request manda si la hay (un `false` explícito
+    // revoca lo guardado); si la request no trae decisión —clic desde el
+    // correo en otro dispositivo— vale la que se guardó con la atribución.
+    marketing: preferida.marketing ?? respaldo.marketing,
   };
 }
 

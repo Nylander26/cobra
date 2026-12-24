@@ -11,7 +11,9 @@ export async function UserMenu() {
       {/* En pantallas muy estrechas solo el botón, para no saturar la barra. */}
       <div className="hidden text-right sm:block">
         <p className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-          {user.name}
+          {/* El alta con enlace mágico no pide nombre: hasta que lo ponga en
+              primeros pasos, el correo hace de identidad. */}
+          {user.name.trim() || user.email}
         </p>
         <p className="text-xs text-neutral-500">{user.email}</p>
       </div>
