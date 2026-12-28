@@ -235,7 +235,15 @@ export default function CalculadoraPage() {
               >
                 guía para reclamar una factura impagada
               </Link>{" "}
-              te da el orden completo, con plantilla en tres tonos.
+              te da el orden completo, con plantilla en tres tonos. Y si la
+              vía amistosa se agota, el{" "}
+              <Link
+                href="/modelo-burofax-reclamacion-factura-impagada"
+                className="text-cobra underline decoration-cobra/40 underline-offset-4"
+              >
+                modelo de burofax de reclamación de factura impagada
+              </Link>{" "}
+              deja constancia fehaciente del requerimiento.
             </p>
           </div>
         </section>
